@@ -5346,7 +5346,6 @@ export default function App() {
     isPmRecordingVoice,
     setIsPmRecordingVoice,
     pmComposerRef,
-    settingTextColor,
     notifyPmTyping,
     shortcuts,
     sendPrivateMessageResilient,
@@ -6840,7 +6839,6 @@ export default function App() {
               rosterUsers={rosterUsers}
               shortcuts={shortcuts}
               curTheme={curTheme}
-              settingTextColor={settingTextColor}
               falconIcon={falconIcon}
               isRecordingVoice={isRecordingVoice}
               isEmojiPickerOpen={showEmojiPicker}

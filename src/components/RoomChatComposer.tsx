@@ -4,9 +4,7 @@ import type { User } from '../types/chat';
 import type { ChatShortcut } from '../utils/chatShortcuts';
 import { findMatchingShortcut } from '../utils/chatShortcuts';
 import {
-  calculateColorLuminance,
   getThemeLuminance,
-  parseHexFromStyle,
   type ThemeFullStyle
 } from '../constants/themeStyles';
 
@@ -25,7 +23,6 @@ interface RoomChatComposerProps {
   rosterUsers: User[];
   shortcuts: ChatShortcut[];
   curTheme: ThemeFullStyle;
-  settingTextColor?: string;
   falconIcon: string;
   isRecordingVoice: boolean;
   isEmojiPickerOpen: boolean;
@@ -57,7 +54,6 @@ export const RoomChatComposer = React.memo(
         rosterUsers,
         shortcuts,
         curTheme,
-        settingTextColor,
         falconIcon,
         isRecordingVoice,
         isCompactToolsOpen,
@@ -181,25 +177,7 @@ export const RoomChatComposer = React.memo(
         inputRef.current?.focus();
       };
 
-      const isLightField =
-        calculateColorLuminance(parseHexFromStyle(curTheme.fieldBg, '#ffffff')) > 0.45;
       const isLightTheme = getThemeLuminance(curTheme) > 0.45;
-      const safeInputTextColor = (() => {
-        const customColor = settingTextColor?.trim();
-        const lowerCustom = customColor?.toLowerCase();
-        if (customColor && lowerCustom !== 'transparent' && lowerCustom !== 'inherit') {
-          return customColor;
-        }
-        const candidate = curTheme.recommendedTextColor || (isLightField ? '#0f172a' : '#f8fafc');
-        const lum = calculateColorLuminance(candidate);
-        if (isLightField && lum > 0.48) {
-          return curTheme.recommendedTextColor || '#0f172a';
-        }
-        if (!isLightField && lum < 0.12) {
-          return curTheme.recommendedTextColor || '#f8fafc';
-        }
-        return candidate;
-      })();
 
       return (
         <>
@@ -367,10 +345,9 @@ export const RoomChatComposer = React.memo(
                 onBlur={() => {
                   setTimeout(() => onInputFocusChange?.(false), 200);
                 }}
-                style={{ color: safeInputTextColor }}
                 placeholder="اكتب رسالتك، واستخدم @ للمنشن"
                 maxLength={400}
-                className={`flex-1 min-w-0 px-1.5 py-1 ${curTheme.fieldBg || 'bg-white'} border ${curTheme.fieldBorder || 'border-slate-300'} rounded-md ${curTheme.fieldText || 'text-slate-900'} ${curTheme.fieldPlaceholder || 'placeholder-slate-400'} text-xs sm:text-sm font-medium outline-none ${curTheme.fieldFocus || 'focus:border-amber-600 focus:ring-1 focus:ring-amber-600'} resize-none h-7 leading-tight overflow-hidden transition-all shadow-inner`}
+                className={`flex-1 min-w-0 px-1.5 py-1 ${curTheme.fieldBg || 'bg-white'} border ${curTheme.fieldBorder || 'border-slate-300'} rounded-md ${curTheme.fieldText || (isLightTheme ? 'text-slate-900' : 'text-slate-100')} ${curTheme.fieldPlaceholder || 'placeholder-slate-400'} text-xs sm:text-sm font-medium outline-none ${curTheme.fieldFocus || 'focus:border-amber-600 focus:ring-1 focus:ring-amber-600'} resize-none h-7 leading-tight overflow-hidden transition-all shadow-inner`}
               />
 
               {/* [⚡] Compact Tools Menu Button */}

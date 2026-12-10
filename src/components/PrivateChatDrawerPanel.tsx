@@ -117,7 +117,6 @@ export interface PmThreadSharedProps {
   isPmRecordingVoice: boolean;
   setIsPmRecordingVoice: React.Dispatch<React.SetStateAction<boolean>>;
   pmComposerRef: React.MutableRefObject<PmChatComposerHandle | null>;
-  settingTextColor: string;
   notifyPmTyping: (isTyping: boolean) => void;
   shortcuts: ChatShortcut[];
   sendPrivateMessageResilient: (
@@ -216,7 +215,6 @@ export const PmActiveThreadContent: React.FC<PmThreadSharedProps & { isSplit: bo
   isPmRecordingVoice,
   setIsPmRecordingVoice,
   pmComposerRef,
-  settingTextColor,
   notifyPmTyping,
   shortcuts,
   sendPrivateMessageResilient,
@@ -800,7 +798,6 @@ export const PmActiveThreadContent: React.FC<PmThreadSharedProps & { isSplit: bo
                 ref={pmComposerRef}
                 placeholder={`رسالة خاصة إلى ${getUserDisplayName(selectedPmUser.username, selectedPmUser.displayName)}...`}
                 curTheme={curTheme}
-                settingTextColor={settingTextColor}
                 onNotifyPmTyping={notifyPmTyping}
                 onInputFocusScroll={onPmInputFocusScroll}
                 onSendPmText={(trimmedText) => {

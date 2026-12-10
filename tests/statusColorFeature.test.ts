@@ -616,4 +616,14 @@ test('registerChatSocketEvents protects personal appearance preferences and isol
   assert.match(appSrc, /socket\?\.emit\('updateIgnoredUsers', \{ ignoredUsers: \[\] \}\)/);
 });
 
+test('chat typing composers use theme fieldText color instead of member settingTextColor', () => {
+  const roomComposerSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/RoomChatComposer.tsx'), 'utf8');
+  assert.doesNotMatch(roomComposerSrc, /settingTextColor/);
+  assert.doesNotMatch(roomComposerSrc, /style=\{\{\s*color:/);
+  assert.match(roomComposerSrc, /curTheme\.fieldText/);
 
+  const pmComposerSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/PmChatComposer.tsx'), 'utf8');
+  assert.doesNotMatch(pmComposerSrc, /settingTextColor/);
+  assert.doesNotMatch(pmComposerSrc, /style=\{\{\s*color:/);
+  assert.match(pmComposerSrc, /curTheme\.fieldText/);
+});

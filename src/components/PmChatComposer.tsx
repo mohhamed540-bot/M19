@@ -1,8 +1,7 @@
 import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { Send } from 'lucide-react';
 import {
-  calculateColorLuminance,
-  parseHexFromStyle,
+  getThemeLuminance,
   type ThemeFullStyle
 } from '../constants/themeStyles';
 
@@ -16,7 +15,6 @@ export interface PmChatComposerHandle {
 interface PmChatComposerProps {
   placeholder: string;
   curTheme: ThemeFullStyle;
-  settingTextColor?: string;
   leftToolsSlot: React.ReactNode;
   onNotifyPmTyping: (isTyping: boolean) => void;
   onSendPmText: (text: string) => void;
@@ -29,7 +27,6 @@ export const PmChatComposer = React.memo(
       {
         placeholder,
         curTheme,
-        settingTextColor,
         leftToolsSlot,
         onNotifyPmTyping,
         onSendPmText,
@@ -56,24 +53,7 @@ export const PmChatComposer = React.memo(
         setPmText('');
       };
 
-      const isLightField =
-        calculateColorLuminance(parseHexFromStyle(curTheme.fieldBg, '#ffffff')) > 0.45;
-      const safePmTextColor = (() => {
-        const customColor = settingTextColor?.trim();
-        const lowerCustom = customColor?.toLowerCase();
-        if (customColor && lowerCustom !== 'transparent' && lowerCustom !== 'inherit') {
-          return customColor;
-        }
-        const candidate = curTheme.recommendedTextColor || (isLightField ? '#0f172a' : '#f8fafc');
-        const lum = calculateColorLuminance(candidate);
-        if (isLightField && lum > 0.48) {
-          return curTheme.recommendedTextColor || '#0f172a';
-        }
-        if (!isLightField && lum < 0.12) {
-          return curTheme.recommendedTextColor || '#f8fafc';
-        }
-        return candidate;
-      })();
+      const isLightTheme = getThemeLuminance(curTheme) > 0.45;
 
       return (
         <div className="flex items-center gap-1">
@@ -90,7 +70,6 @@ export const PmChatComposer = React.memo(
             autoComplete="off"
             placeholder={placeholder}
             value={pmText}
-            style={{ color: safePmTextColor }}
             onFocus={() => onInputFocusScroll?.()}
             onChange={(e) => {
               const val = e.target.value;
@@ -103,7 +82,7 @@ export const PmChatComposer = React.memo(
                 handleSend();
               }
             }}
-            className={`flex-1 px-2 py-1 text-xs border ${curTheme.fieldBorder || 'border-slate-700'} rounded-lg ${curTheme.fieldBg || 'bg-slate-900 focus:bg-black'} ${curTheme.fieldText || 'text-slate-100'} ${curTheme.fieldPlaceholder || 'placeholder-slate-500'} outline-none ${curTheme.fieldFocus || 'focus:border-amber-500'} resize-none h-7 min-h-[28px] max-h-16 leading-tight font-medium overflow-hidden transition-all shadow-inner`}
+            className={`flex-1 px-2 py-1 text-xs border ${curTheme.fieldBorder || 'border-slate-700'} rounded-lg ${curTheme.fieldBg || 'bg-slate-900 focus:bg-black'} ${curTheme.fieldText || (isLightTheme ? 'text-slate-900' : 'text-slate-100')} ${curTheme.fieldPlaceholder || 'placeholder-slate-500'} outline-none ${curTheme.fieldFocus || 'focus:border-amber-500'} resize-none h-7 min-h-[28px] max-h-16 leading-tight font-medium overflow-hidden transition-all shadow-inner`}
           />
 
           {/* Send Button */}
