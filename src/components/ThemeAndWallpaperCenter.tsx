@@ -1441,7 +1441,7 @@ export const ThemeAndWallpaperCenter: React.FC<ThemeAndWallpaperCenterProps> = (
                     />
                     <span
                       className="text-xs font-bold px-2 py-0.5 rounded bg-black/60 border border-white/10"
-                      style={{ color: resolveReadableNameColor(textColor, false) || '#f8fafc' }}
+                      style={{ color: textColor?.trim() || '#f8fafc' }}
                     >
                       {textColor ? 'معاينة الخط' : 'تلقائي'}
                     </span>

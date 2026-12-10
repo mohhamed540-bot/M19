@@ -1835,21 +1835,12 @@ export function getAutoContrastMessageTextColor(params: {
     return isLightSurface ? '#000000' : '#ffffff';
   }
 
-  // إذا اختار المستخدم لون نص مخصص، نتحقق من تباينه مع خلفية الفقاعة عبر دالة السطوع
+  // إذا اختار العضو لون نص مخصصاً، يُعرض كما اختاره بالضبط دون أي فحص سطوع أو تغيير
   if (params.textColor) {
-    const textLum = calculateColorLuminance(params.textColor);
-    if (isLightSurface) {
-      // خلفية الفقاعة فاتحة: نمنع الألوان الشديدة السطوع فقط للحفاظ على المقروئية وإظهار ألوان العضو المخصصة
-      if (textLum > 0.48) {
-        return '#000000';
-      }
-      return params.textColor;
-    } else {
-      // خلفية الفقاعة داكنة: نمنع الألوان شديدة القتامة فقط لكي تظهر الألوان المختارة (أزرق/أحمر/بنفسجي/كهرماني) بوضوح
-      if (textLum < 0.12) {
-        return '#ffffff';
-      }
-      return params.textColor;
+    const trimmed = params.textColor.trim();
+    const lower = trimmed.toLowerCase();
+    if (trimmed && lower !== 'transparent' && lower !== 'inherit') {
+      return trimmed;
     }
   }
 
@@ -1886,43 +1877,31 @@ export function getSafeMessageTextColor(
 }
 
 /**
- * ضمان مقروئية لون الحالة والعبارة الشخصية على الخلفيات الفاتحة والداكنة والصور
- * مع الحفاظ على اللون المخصص للعضو متى كان التباين واضحاً، أو العودة للون الثيم عند عدم التخصيص.
+ * إرجاع لون الحالة والعبارة الشخصية كما اختاره العضو دون أي فحص أو تعديل،
+ * أو العودة للون الثيم التلقائي عند عدم التخصيص.
  */
 export function resolveReadableStatusColor(
   statusColor?: string,
-  isLightSurface: boolean = false
+  _isLightSurface: boolean = false
 ): string | undefined {
   if (!statusColor || typeof statusColor !== 'string') return undefined;
   const trimmed = statusColor.trim();
-  if (!trimmed || trimmed.toLowerCase() === 'transparent' || trimmed.toLowerCase() === 'inherit') {
+  const lower = trimmed.toLowerCase();
+  if (!trimmed || lower === 'transparent' || lower === 'inherit') {
     return undefined;
-  }
-  const lum = calculateColorLuminance(trimmed);
-  if (isLightSurface && lum > 0.72) {
-    return '#334155';
-  }
-  if (!isLightSurface && lum < 0.14) {
-    return '#e2e8f0';
   }
   return trimmed;
 }
 
 export function resolveReadableNameColor(
   nameColor?: string,
-  isLightSurface: boolean = false
+  _isLightSurface: boolean = false
 ): string | undefined {
   if (!nameColor || typeof nameColor !== 'string') return undefined;
   const trimmed = nameColor.trim();
-  if (!trimmed || trimmed.toLowerCase() === 'transparent' || trimmed.toLowerCase() === 'inherit') {
+  const lower = trimmed.toLowerCase();
+  if (!trimmed || lower === 'transparent' || lower === 'inherit') {
     return undefined;
-  }
-  const lum = calculateColorLuminance(trimmed);
-  if (isLightSurface && lum > 0.72) {
-    return '#0f172a';
-  }
-  if (!isLightSurface && lum < 0.18) {
-    return '#f8fafc';
   }
   return trimmed;
 }

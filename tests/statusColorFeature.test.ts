@@ -104,52 +104,64 @@ async function exchangeCookie(baseUrl: string, cookieGrant?: string): Promise<st
   return setCookies.map((c) => c.split(';')[0]).join('; ');
 }
 
-test('resolveReadableStatusColor preserves chosen colors and protects contrast on light/dark surfaces', () => {
+test('resolveReadableStatusColor preserves exact chosen colors without luminance checks', () => {
   assert.equal(resolveReadableStatusColor(undefined, false), undefined);
   assert.equal(resolveReadableStatusColor('', true), undefined);
   assert.equal(resolveReadableStatusColor('   ', false), undefined);
   assert.equal(resolveReadableStatusColor('transparent', true), undefined);
+  assert.equal(resolveReadableStatusColor('inherit', false), undefined);
 
-  // Vivid/balanced colors stay untouched
+  // All chosen colors stay untouched regardless of light/dark surface
   assert.equal(resolveReadableStatusColor('#38bdf8', false), '#38bdf8');
   assert.equal(resolveReadableStatusColor('#2563eb', true), '#2563eb');
   assert.equal(resolveReadableStatusColor('#059669', true), '#059669');
+  assert.equal(resolveReadableStatusColor('#00ff00', true), '#00ff00');
   assert.equal(resolveReadableStatusColor('#fcd34d', false), '#fcd34d');
-
-  // White/ultra-pale colors clamp cleanly on light surfaces
-  assert.equal(resolveReadableStatusColor('#ffffff', true), '#334155');
-  assert.equal(resolveReadableStatusColor('#f8fafc', true), '#334155');
-
-  // Near-black colors clamp cleanly on dark surfaces / photo cards
-  assert.equal(resolveReadableStatusColor('#000000', false), '#e2e8f0');
-  assert.equal(resolveReadableStatusColor('#0f172a', false), '#e2e8f0');
+  assert.equal(resolveReadableStatusColor('#ffffff', true), '#ffffff');
+  assert.equal(resolveReadableStatusColor('#f8fafc', true), '#f8fafc');
+  assert.equal(resolveReadableStatusColor('#000000', false), '#000000');
+  assert.equal(resolveReadableStatusColor('#0f172a', false), '#0f172a');
 });
 
-test('getAutoContrastMessageTextColor preserves rich user textColor choices on dark & light bubbles', () => {
-  // On dark bubbles, vivid colors (blue, red, amber, purple, emerald) are preserved instead of washed out to white
+test('getAutoContrastMessageTextColor preserves exact user textColor choices without luminance checks', () => {
+  // On dark bubbles, all chosen colors (including dark hues, green, yellow, blue, black) stay exact
   assert.equal(getAutoContrastMessageTextColor({ textColor: '#2563eb', isMe: true, isNight: true }), '#2563eb');
   assert.equal(getAutoContrastMessageTextColor({ textColor: '#dc2626', isMe: false, isNight: true }), '#dc2626');
   assert.equal(getAutoContrastMessageTextColor({ textColor: '#d97706', isMe: true, isNight: true }), '#d97706');
   assert.equal(getAutoContrastMessageTextColor({ textColor: '#9333ea', isMe: false, isNight: true }), '#9333ea');
-  // Ultra-dark black on dark bubble still clamps to readable white
-  assert.equal(getAutoContrastMessageTextColor({ textColor: '#000000', isMe: true, isNight: true }), '#ffffff');
+  assert.equal(getAutoContrastMessageTextColor({ textColor: '#0000ff', isMe: true, isNight: true }), '#0000ff');
+  assert.equal(getAutoContrastMessageTextColor({ textColor: '#000000', isMe: true, isNight: true }), '#000000');
 
-  // On light bubbles, rich dark/mid colors stay intact while white clamps to black
+  // On light bubbles, bright greens, yellows, cyans, whites, and all custom colors stay exact
+  assert.equal(getAutoContrastMessageTextColor({ textColor: '#00ff00', isMe: true, isNight: false }), '#00ff00');
+  assert.equal(getAutoContrastMessageTextColor({ textColor: '#22c55e', isMe: false, isNight: false }), '#22c55e');
+  assert.equal(getAutoContrastMessageTextColor({ textColor: '#4ade80', isMe: true, isNight: false }), '#4ade80');
+  assert.equal(getAutoContrastMessageTextColor({ textColor: '#facc15', isMe: false, isNight: false }), '#facc15');
+  assert.equal(getAutoContrastMessageTextColor({ textColor: '#22d3ee', isMe: false, isNight: false }), '#22d3ee');
   assert.equal(getAutoContrastMessageTextColor({ textColor: '#2563eb', isMe: false, isNight: false }), '#2563eb');
   assert.equal(getAutoContrastMessageTextColor({ textColor: '#b45309', isMe: false, isNight: false }), '#b45309');
-  assert.equal(getAutoContrastMessageTextColor({ textColor: '#ffffff', isMe: false, isNight: false }), '#000000');
+  assert.equal(getAutoContrastMessageTextColor({ textColor: '#ffffff', isMe: false, isNight: false }), '#ffffff');
 
-  // Empty textColor falls back to auto theme contrast
+  // Empty/transparent textColor still falls back to auto theme contrast
   assert.equal(getAutoContrastMessageTextColor({ textColor: '', isMe: false, isNight: false }), '#000000');
   assert.equal(getAutoContrastMessageTextColor({ textColor: '', isMe: false, isNight: true }), '#ffffff');
+  assert.equal(getAutoContrastMessageTextColor({ textColor: 'transparent', isMe: false, isNight: false }), '#000000');
+
+  // Explicit viewer high-contrast accessibility toggle still applies when enabled
+  assert.equal(
+    getAutoContrastMessageTextColor({ textColor: '#22c55e', isMe: false, isNight: false, forceHighContrast: true }),
+    '#000000'
+  );
 });
 
-test('resolveReadableNameColor handles empty values and light/dark contrast safety', () => {
+test('resolveReadableNameColor returns exact chosen nameColor without luminance checks', () => {
   assert.equal(resolveReadableNameColor(undefined, false), undefined);
   assert.equal(resolveReadableNameColor('', true), undefined);
+  assert.equal(resolveReadableNameColor('transparent', true), undefined);
   assert.equal(resolveReadableNameColor('#2563eb', true), '#2563eb');
-  assert.equal(resolveReadableNameColor('#ffffff', true), '#0f172a');
-  assert.equal(resolveReadableNameColor('#0f172a', false), '#f8fafc');
+  assert.equal(resolveReadableNameColor('#00ff00', true), '#00ff00');
+  assert.equal(resolveReadableNameColor('#ffffff', true), '#ffffff');
+  assert.equal(resolveReadableNameColor('#0f172a', false), '#0f172a');
 });
 
 test('registerChatSocketEvents guards self-only style state updates with matchName', () => {

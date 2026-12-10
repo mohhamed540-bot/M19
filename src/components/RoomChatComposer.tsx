@@ -185,7 +185,12 @@ export const RoomChatComposer = React.memo(
         calculateColorLuminance(parseHexFromStyle(curTheme.fieldBg, '#ffffff')) > 0.45;
       const isLightTheme = getThemeLuminance(curTheme) > 0.45;
       const safeInputTextColor = (() => {
-        const candidate = settingTextColor || curTheme.recommendedTextColor || (isLightField ? '#0f172a' : '#f8fafc');
+        const customColor = settingTextColor?.trim();
+        const lowerCustom = customColor?.toLowerCase();
+        if (customColor && lowerCustom !== 'transparent' && lowerCustom !== 'inherit') {
+          return customColor;
+        }
+        const candidate = curTheme.recommendedTextColor || (isLightField ? '#0f172a' : '#f8fafc');
         const lum = calculateColorLuminance(candidate);
         if (isLightField && lum > 0.48) {
           return curTheme.recommendedTextColor || '#0f172a';

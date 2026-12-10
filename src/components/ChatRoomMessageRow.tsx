@@ -20,7 +20,6 @@ import type { Message } from '../types/chat';
 import { APP_SESSION_KEYS, readMigratedStorage } from '../utils/storageKeys';
 import {
   AVAILABLE_REACTIONS,
-  calculateColorLuminance,
   getAutoContrastMessageTextColor,
   getThemeLuminance,
   resolveNameGradientCss,
@@ -258,12 +257,10 @@ export const ChatRoomMessageRow: React.FC<ChatRoomMessageRowProps> = React.memo(
     );
     const safeNameColor = (() => {
       const raw = msg.nameColor?.trim();
-      if (!raw) {
+      const lower = raw?.toLowerCase();
+      if (!raw || lower === 'transparent' || lower === 'inherit') {
         return isLightSurface ? (curTheme.recommendedNameColor || '#0f172a') : '#f8fafc';
       }
-      const lum = calculateColorLuminance(raw);
-      if (isLightSurface && lum > 0.72) return curTheme.recommendedNameColor || '#0f172a';
-      if (!isLightSurface && lum < 0.18) return '#f8fafc';
       return raw;
     })();
     const resolvedNameGradient = resolveNameGradientCss(msg.nameGradient);
